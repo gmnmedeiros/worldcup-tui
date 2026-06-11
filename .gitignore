@@ -1,0 +1,10 @@
+# Binaries
+/worldcup-tui
+/spike
+*.exe
+
+# Go
+/vendor/
+
+# OS
+.DS_Store
