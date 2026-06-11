@@ -3,7 +3,7 @@ package domain
 import (
 	"testing"
 
-	"github.com/gabrielmedeiros/worldcup-tui/internal/sofascore"
+	"github.com/gmnmedeiros/worldcup-tui/internal/sofascore"
 )
 
 func TestFilterIncidents(t *testing.T) {

@@ -1,6 +1,6 @@
 package domain
 
-import "github.com/gabrielmedeiros/worldcup-tui/internal/sofascore"
+import "github.com/gmnmedeiros/worldcup-tui/internal/sofascore"
 
 // IncidentKind is the subset of incident types the dashboard shows.
 type IncidentKind int

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/gabrielmedeiros/worldcup-tui/internal/sofascore"
+	"github.com/gmnmedeiros/worldcup-tui/internal/sofascore"
 )
 
 // Phase is the coarse match state the dashboard groups by.

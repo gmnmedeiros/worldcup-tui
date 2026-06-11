@@ -19,7 +19,7 @@ impersonation bypasses it. That's why step 1 of the plan is a spike proving
 Work through the "Implementation steps" section of docs/PLAN.md in order,
 one step at a time:
 
-1. Spike: init the Go module (`github.com/gabrielmedeiros/worldcup-tui`), add
+1. Spike: init the Go module (`github.com/gmnmedeiros/worldcup-tui`), add
    bogdanfinn/tls-client, and verify you get JSON (not 403) from
    `/unique-tournament/16/seasons` and one season events page. Save the raw
    responses as fixtures under `internal/sofascore/testdata/`. If the spike

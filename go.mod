@@ -1,4 +1,4 @@
-module github.com/gabrielmedeiros/worldcup-tui
+module github.com/gmnmedeiros/worldcup-tui
 
 go 1.26.1
 

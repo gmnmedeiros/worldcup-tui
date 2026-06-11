@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gabrielmedeiros/worldcup-tui/internal/sofascore"
+	"github.com/gmnmedeiros/worldcup-tui/internal/sofascore"
 )
 
 // anchorAt builds an EventTime whose current period started `ago` before now.

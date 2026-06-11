@@ -10,7 +10,7 @@ step-by-step implementation order. This file only captures the standing rules.
 
 ## Stack & Key Decisions (do not relitigate)
 
-- **Go**, module path `github.com/gabrielmedeiros/worldcup-tui`
+- **Go**, module path `github.com/gmnmedeiros/worldcup-tui`
 - **Bubble Tea + Lipgloss** (Charmbracelet) for the TUI; single dashboard screen
 - **`bogdanfinn/tls-client`** with a Chrome profile for all Sofascore HTTP —
   plain `net/http` gets 403 (TLS fingerprint blocking at the CDN, verified).

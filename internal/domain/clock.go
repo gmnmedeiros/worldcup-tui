@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gabrielmedeiros/worldcup-tui/internal/sofascore"
+	"github.com/gmnmedeiros/worldcup-tui/internal/sofascore"
 )
 
 // Period base minutes: the elapsed clock within a period is added to these.
