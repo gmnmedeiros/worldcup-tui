@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 )
@@ -103,6 +104,49 @@ func TestSeasonEventsPaginationAndDedupe(t *testing.T) {
 		if events[i].ID != id {
 			t.Errorf("event[%d] id = %d, want %d", i, events[i].ID, id)
 		}
+	}
+}
+
+func TestSeasonEventsTolerates404Direction(t *testing.T) {
+	// "last" 404s (no past matches yet); "next" returns the upcoming events.
+	// SeasonEvents must skip the empty direction, not fail the whole call.
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case strings.Contains(r.URL.Path, "/events/last/0"):
+			w.WriteHeader(http.StatusNotFound)
+		case strings.Contains(r.URL.Path, "/events/next/0"):
+			fmt.Fprint(w, `{"events":[{"id":1},{"id":2}],"hasNextPage":false}`)
+		default:
+			t.Errorf("unexpected path %q", r.URL.Path)
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+
+	c := newTestClient(t, srv.URL)
+	events, err := c.SeasonEvents(WorldCupTournamentID, FallbackSeasonID)
+	if err != nil {
+		t.Fatalf("SeasonEvents should tolerate a 404 direction, got: %v", err)
+	}
+	if len(events) != 2 {
+		t.Fatalf("want 2 events from the next direction, got %d", len(events))
+	}
+}
+
+func TestSeasonEventsBothDirectionsEmpty(t *testing.T) {
+	// Both directions 404 → empty result, no error.
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNotFound)
+	}))
+	defer srv.Close()
+
+	c := newTestClient(t, srv.URL)
+	events, err := c.SeasonEvents(WorldCupTournamentID, FallbackSeasonID)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(events) != 0 {
+		t.Fatalf("want 0 events, got %d", len(events))
 	}
 }
 

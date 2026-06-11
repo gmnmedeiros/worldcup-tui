@@ -1,6 +1,9 @@
 package sofascore
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+)
 
 // World Cup identifiers. The uniqueTournament id is stable; the season id is
 // resolved at runtime, with this value as the fallback when the seasons call
@@ -37,6 +40,9 @@ func (c *Client) CurrentSeasonID(tournamentID int) (int, error) {
 // SeasonEvents fetches every event (past and upcoming) for a tournament
 // season. It paginates the "last" and "next" directions until hasNextPage is
 // false, then deduplicates by event id (an event can appear in both feeds).
+//
+// A direction with no events 404s (e.g. "last" before a tournament has played
+// any matches); that is treated as an empty direction, not a fatal error.
 func (c *Client) SeasonEvents(tournamentID, seasonID int) ([]Event, error) {
 	var all []Event
 	for _, direction := range []string{"last", "next"} {
@@ -48,6 +54,10 @@ func (c *Client) SeasonEvents(tournamentID, seasonID int) ([]Event, error) {
 				tournamentID, seasonID, direction, page)
 			var resp eventsResponse
 			if err := c.getJSON(path, &resp); err != nil {
+				// No events in this direction yet — move on.
+				if isNotFound(err) {
+					break
+				}
 				return nil, err
 			}
 			all = append(all, resp.Events...)
@@ -57,6 +67,12 @@ func (c *Client) SeasonEvents(tournamentID, seasonID int) ([]Event, error) {
 		}
 	}
 	return dedupeEvents(all), nil
+}
+
+// isNotFound reports whether err is a Sofascore 404.
+func isNotFound(err error) bool {
+	var apiErr *APIError
+	return errors.As(err, &apiErr) && apiErr.Kind == ErrNotFound
 }
 
 // LiveEvents returns the currently in-progress football events for a
