@@ -54,12 +54,16 @@ func renderDashboard(m Model) string {
 	b.WriteString(renderHeader(m, cardW))
 	b.WriteString("\n\n")
 
-	live, upcoming, recent := groupMatches(m.matches)
+	live, upcoming, recent := groupMatches(m.currentMatches())
 
 	if len(live) == 0 && len(upcoming) == 0 && len(recent) == 0 {
-		b.WriteString(st.empty.Render("No World Cup matches to show yet."))
+		if m.loading {
+			b.WriteString(st.empty.Render("Loading World Cup matches…"))
+		} else {
+			b.WriteString(st.empty.Render("No World Cup matches to show yet."))
+		}
 		b.WriteString("\n\n")
-		b.WriteString(renderHelp(st))
+		b.WriteString(renderHelp(st, false))
 		return b.String()
 	}
 
@@ -74,22 +78,31 @@ func renderDashboard(m Model) string {
 		b.WriteString("\n")
 	}
 
-	// UPCOMING
+	// UPCOMING (scrollable with ↑/↓ when it overflows the cap)
+	scrollable := false
 	if len(upcoming) > 0 {
 		b.WriteString(st.sectionUp.Render("UPCOMING"))
 		b.WriteString("\n")
-		shown := upcoming
-		if len(shown) > maxUpcoming {
-			shown = shown[:maxUpcoming]
+
+		total := len(upcoming)
+		offset := clampOffset(m.upcomingOffset, total)
+		end := offset + maxUpcoming
+		if end > total {
+			end = total
 		}
-		for _, mt := range shown {
+		if offset > 0 {
+			b.WriteString(st.meta.Render(fmt.Sprintf("   ↑ %d earlier", offset)))
+			b.WriteString("\n")
+		}
+		for _, mt := range upcoming[offset:end] {
 			b.WriteString(renderUpcomingRow(st, mt, now, cardW))
 			b.WriteString("\n")
 		}
-		if extra := len(upcoming) - len(shown); extra > 0 {
-			b.WriteString(st.meta.Render(fmt.Sprintf("   … and %d more", extra)))
+		if behind := total - end; behind > 0 {
+			b.WriteString(st.meta.Render(fmt.Sprintf("   ↓ %d more", behind)))
 			b.WriteString("\n")
 		}
+		scrollable = total > maxUpcoming
 		b.WriteString("\n")
 	}
 
@@ -104,7 +117,7 @@ func renderDashboard(m Model) string {
 		b.WriteString("\n")
 	}
 
-	b.WriteString(renderHelp(st))
+	b.WriteString(renderHelp(st, scrollable))
 	return b.String()
 }
 
@@ -298,8 +311,12 @@ func sameDay(a, b time.Time) bool {
 	return ay == by && am == bm && ad == bd
 }
 
-func renderHelp(st styles) string {
-	return st.help.Render("q quit · r refresh")
+func renderHelp(st styles, scrollable bool) string {
+	help := "q quit · r refresh"
+	if scrollable {
+		help = "q quit · r refresh · ↑/↓ scroll upcoming"
+	}
+	return st.help.Render(help)
 }
 
 // placeApart left-aligns a and right-aligns b within total display width.
