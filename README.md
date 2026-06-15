@@ -31,7 +31,13 @@ q quit · r refresh · ↑/↓ scroll upcoming
 
 ## Install
 
-Requires Go 1.26+.
+Homebrew:
+
+```sh
+brew install gmnmedeiros/tap/worldcup-tui
+```
+
+Or with Go (requires Go 1.26+):
 
 ```sh
 go install github.com/gmnmedeiros/worldcup-tui@latest
